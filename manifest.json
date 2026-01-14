@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "Speed FacceBook",
+  "description": "Change FacceBook Speed",
+  "version": "1.0",
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "action": {
+    "default_icon": {
+      "16": "icon16.png",
+      "48": "icon48.png",
+      "128": "icon128.png"
+    },
+    "default_title": "Speed FacceBook"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.facebook.com/", "https://www.facebook.com/*"],
+      "css": ["css/style.css"],
+      "js": ["js/custom.js"]
+    }
+  ]
+}

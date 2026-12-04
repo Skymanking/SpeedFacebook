@@ -29,14 +29,39 @@ increaseBtn.innerHTML = '+';
 // (e.g. after seeking, quality switch, or swapping the <video> element).
 let trackedVideo = null;
 
-// Function to get the video element that is currently relevant
+// Function to get the video element that is currently relevant.
+// Facebook can keep several <video> elements in the DOM at once
+// (e.g. a paused feed thumbnail plus an opened theater/modal video),
+// so we score each by whether it's actually playing and how large/
+// visible it is on screen, instead of guessing by index.
 function getActiveVideo() {
-  const listVideo = document.getElementsByTagName('video');
-  let video = listVideo[1];
-  if (listVideo.length === 2) {
-    video = listVideo[0];
+  const listVideo = Array.from(document.getElementsByTagName('video'));
+  if (listVideo.length === 0) {
+    return null;
   }
-  return video || listVideo[0] || null;
+  if (listVideo.length === 1) {
+    return listVideo[0];
+  }
+
+  let best = null;
+  let bestScore = -Infinity;
+  for (const video of listVideo) {
+    const rect = video.getBoundingClientRect();
+    const visibleWidth = Math.max(0, Math.min(rect.right, window.innerWidth) - Math.max(rect.left, 0));
+    const visibleHeight = Math.max(0, Math.min(rect.bottom, window.innerHeight) - Math.max(rect.top, 0));
+    const visibleArea = visibleWidth * visibleHeight;
+
+    let score = visibleArea;
+    if (!video.paused && !video.ended && video.readyState > 2) {
+      score += 1e9; // strongly prefer a video that is actually playing
+    }
+
+    if (score > bestScore) {
+      bestScore = score;
+      best = video;
+    }
+  }
+  return best;
 }
 
 // Function to update Facebook's session storage
